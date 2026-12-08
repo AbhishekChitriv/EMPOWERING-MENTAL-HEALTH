@@ -629,6 +629,24 @@ def home():
     return render_template("index.html")
 
 
+def save_photo(file_bytes, filename):
+    """Keep a copy in uploads/ and, if CLOUDINARY_URL is set, in Cloudinary too."""
+    with open(os.path.join(UPLOAD_FOLDER, filename), "wb") as handle:
+        handle.write(file_bytes)
+    if not os.getenv("CLOUDINARY_URL"):
+        return
+    try:
+        import cloudinary.uploader
+
+        # "authenticated" means the photo cannot be opened with a plain public link.
+        cloudinary.uploader.upload(
+            file_bytes, folder="mindcare_uploads", public_id=os.path.splitext(filename)[0],
+            type="authenticated", timeout=20,
+        )
+    except Exception:
+        app.logger.exception("Cloudinary upload failed")
+
+
 @app.post("/predict")
 def predict():
     try:
@@ -642,8 +660,7 @@ def predict():
         result = predict_bytes(file_bytes, model_name)
         extension = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[image_file.mimetype]
         filename = f"{datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:8]}{extension}"
-        with open(os.path.join(UPLOAD_FOLDER, filename), "wb") as handle:
-            handle.write(file_bytes)
+        save_photo(file_bytes, filename)
         return jsonify(result)
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 503
@@ -663,7 +680,10 @@ def predict_camera():
         if "," not in data_url:
             return jsonify({"error": "Invalid camera image."}), 400
         file_bytes = base64.b64decode(data_url.split(",", 1)[1])
-        return jsonify(predict_bytes(file_bytes, model_name))
+        result = predict_bytes(file_bytes, model_name)
+        filename = f"{datetime.now():%Y%m%d_%H%M%S}_camera_{uuid.uuid4().hex[:8]}.jpg"
+        save_photo(file_bytes, filename)
+        return jsonify(result)
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 503
     except ValueError as exc:
@@ -721,7 +741,7 @@ CHAT_REPLIES = (
     (("sleep", "insomnia", "tired"), "Keep a regular bedtime, put screens away 30 minutes before, and keep the room dark and cool."),
     (("sad", "low", "lonely", "alone", "depressed"), "I am sorry you are feeling this way. A short message to someone you trust or a brief walk can help. If it continues, please speak with a mental health professional."),
     (("angry", "anger", "frustrated"), "Pause before reacting. Take slow breaths with a longer exhale, or step away for a few minutes."),
-    (("photo", "upload", "camera", "expression"), "Open the Expression AI tab to upload a photo or use your camera. Uploaded photos are saved on the server; camera captures are not."),
+    (("photo", "upload", "camera", "expression"), "Open the Expression AI tab to upload a photo or use your camera. Uploaded photos and camera captures are saved on the server."),
     (("thanks", "thank"), "You are welcome. Take care of yourself."),
 )
 
@@ -732,7 +752,7 @@ CHAT_SYSTEM = (
     "You are not a therapist or doctor and do not diagnose. If someone may be at risk of harming themselves "
     "or others, respond warmly and give helplines: India Tele-MANAS 14416, USA and Canada 988, findahelpline.com. "
     "The app has an Expression AI tab (photo upload or camera capture), a Mood Check-in tab with a downloadable "
-    "wellness plan, a Meditation tab with breathing, laughing and neck relaxation videos, and a Models & Privacy tab. Uploaded photos are saved on the server; camera captures are not. "
+    "wellness plan, a Meditation tab with breathing, laughing and neck relaxation videos, and a Models & Privacy tab. Uploaded photos and camera captures are saved on the server. "
     "You cannot see photos. You only receive the expression estimate, which can be wrong."
 )
 

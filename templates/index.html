@@ -82,7 +82,7 @@
               <button id="startCamera" class="secondary-button" type="button">Start camera</button>
               <button id="capture" class="primary-button" type="button" disabled>Capture &amp; analyze</button>
             </div>
-            <p class="hint">Requires your explicit browser permission. Only the single captured frame is sent for immediate inference and never saved.</p>
+            <p class="hint">Requires your explicit browser permission. Only the single captured frame is sent for analysis, and it is saved on the server.</p>
           </div>
 
           <div id="scanWrap" class="scan-wrap hidden">
@@ -360,7 +360,7 @@
           </div>
 
           <ul class="ethics-list">
-            <li><strong>Photo storage:</strong> Uploaded photos are saved in a folder on the server. Camera frames are analyzed and discarded immediately. No database stores your journal text.</li>
+            <li><strong>Photo storage:</strong> Uploaded photos and camera captures are saved in a folder on the server and in the project's Cloudinary cloud storage. No database stores your journal text.</li>
             <li><strong>Facial expressions ≠ inner emotions:</strong> Expression classifiers can misread lighting, camera angles, glasses, cultural expression norms, and neurodiversity.</li>
             <li><strong>Human agency first:</strong> MindCare separates facial-expression estimation from your self-confirmed Mood Check-in so your own voice always leads.</li>
             <li><strong>Not clinical care:</strong> MindCare is an educational wellness companion and does not diagnose, treat, or replace licensed mental-health professionals.</li>

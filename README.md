@@ -15,7 +15,7 @@ An interactive mental-wellness companion built with Flask, OpenCV, Pillow, and o
 - **User-Confirmed Mood & Reflection Check-in (`Mood Check-in`)**
   - Users choose how they actually feel (Calm, Happy, Grateful, Tired, Stressed, Anxious, Sad, Overwhelmed), energy level (1–5), and an optional reflection note.
   - Includes crisis-keyword awareness that surfaces free, confidential helpline resources when distress phrases appear.
-  - Uploaded photos are saved in `uploads/`; check-in notes are not stored on the server; optional browser-only `localStorage` log with one-click clear.
+  - Uploaded photos and camera captures are saved in `uploads/` (and in Cloudinary when `CLOUDINARY_URL` is set); check-in notes are not stored on the server; optional browser-only `localStorage` log with one-click clear.
 - **Models & Privacy Transparency (`Models & Privacy`)**
   - Live `/health` engine availability status, architecture table, validation metrics viewer (`models/*_evaluation.json`), and ethical guidelines.
 - **Need Support? Modal**

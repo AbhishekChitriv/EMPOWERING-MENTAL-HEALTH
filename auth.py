@@ -23,7 +23,9 @@ lock = threading.Lock()
 
 
 def send_otp(email, code):
-    sender = os.environ["SMTP_EMAIL"]
+    # Brevo is used only when both its login and key are set; otherwise Gmail.
+    brevo_key = os.getenv("BREVO_SMTP_LOGIN") and os.getenv("BREVO_SMTP_KEY")
+    sender = os.environ["BREVO_SENDER"] if brevo_key else os.environ["SMTP_EMAIL"]
     message = EmailMessage()
     message["Subject"] = "Your MindCare AI login code"
     message["From"] = f"MindCare AI <{sender}>"
@@ -32,6 +34,13 @@ def send_otp(email, code):
         f"Your MindCare AI one-time code is {code}.\n\nIt expires in 5 minutes. "
         "If you did not try to sign in, you can ignore this email."
     )
+    if brevo_key:
+        # Port 2525 because some hosts (Render free) block 25, 465 and 587.
+        with smtplib.SMTP("smtp-relay.brevo.com", 2525, timeout=30) as server:
+            server.starttls(context=ssl.create_default_context())
+            server.login(os.environ["BREVO_SMTP_LOGIN"], brevo_key)
+            server.send_message(message)
+        return
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=30) as server:
         server.login(sender, os.environ["SMTP_APP_PASSWORD"].replace(" ", ""))
         server.send_message(message)
