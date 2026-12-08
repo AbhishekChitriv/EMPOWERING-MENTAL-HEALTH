@@ -35,8 +35,7 @@
 
       {% if step == "otp" %}
         <form method="post" action="{{ url_for('verify') }}">
-          {% if default_otp %}<small class="default-otp">(Default OTP: {{ default_otp }})</small>{% endif %}
-          <label for="otp">One-time code</label>
+          <label for="otp">One-time code{% if default_otp %} ({{ default_otp }}){% endif %}</label>
           <input id="otp" name="otp" class="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required autofocus>
           <button type="submit">Verify →</button>
         </form>
